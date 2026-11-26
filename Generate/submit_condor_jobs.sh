@@ -16,7 +16,13 @@ COUPLINGS=(
 )
 
 # Mass values to run (GeV)
-MASSES=(600 650 700 800 870 900 1000)
+MASSES=(1000)
+
+# Level of simulation to run (0 for parton level, 1 for detector level)
+LEVEL=(1)
+
+# Decay mode to run (0 for all paths/no decay, 1 for all-hadronic, 2 for dileptonic, 3 for semileptonic)
+DECAY=(1)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SUBMIT_FILE="${SCRIPT_DIR}/Submit.sub"
@@ -48,9 +54,13 @@ title() {
 for proc in "${PROCESSES[@]}"; do
 	for coup in "${COUPLINGS[@]}"; do
 		for mass in "${MASSES[@]}"; do
-			tag="$(title "$proc")_$(ctag "$coup")_m${mass}"
-			echo "Submitting: ARGS='${tag} ${proc} ${coup} ${mass}'"
-			condor_submit -append "ARGS=${tag} ${proc} ${coup} ${mass}" "${SUBMIT_FILE}"
+			for level in "${LEVEL[@]}"; do
+				for decay in "${DECAY[@]}"; do
+					tag="$(title "$proc")_$(ctag "$coup")_m${mass}_l${level}_d${decay}"
+					echo "Submitting: ARGS='${tag} ${proc} ${coup} ${mass} ${level} ${decay}'"
+					condor_submit -append "ARGS=${tag} ${proc} ${coup} ${mass} ${level} ${decay}" "${SUBMIT_FILE}"
+				done
+			done
 		done
 	done
 done
