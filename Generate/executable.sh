@@ -13,7 +13,7 @@ echo "TtbarEventGeneration::INFO: Job started with PROCESS=${PROCESS}, JOBOPTION
 
 BASE_PATH=/home/hughesa/dip_hunting/TtbarResonanceStudies/
 OUTPUT_DATADIR=/data/hughesa/DelphesOutputs25k/
-PYTHIA_CARD_PATH=${BASE_PATH}/MG5_aMC_v3_5_11/custom_pythia_cards/pythia8_card_allhad.dat
+PYTHIA_CARD_PATH=${BASE_PATH}/Generate/custom_pythia_cards/pythia8_card_allhad.dat
 DELPHES_CARD_PATH=${BASE_PATH}/MG5_aMC_v3_5_11/Delphes/cards/delphes_card_ATLAS.tcl
 mkdir -p ${OUTPUT_DATADIR} # create the output directory if it doesn't exist
 echo "TtbarEventGeneration::INFO: Output data directory is ${OUTPUT_DATADIR}"
