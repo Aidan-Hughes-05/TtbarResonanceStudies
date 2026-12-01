@@ -1,6 +1,6 @@
 import model Standard_Model_exten_UFO
 generate p p > t t~ NP=0
 output REPLACEOUTPUT
-shell cp Custom_HELAS/*.f REPLACEOUTPUT/Source/DHELAS/.
 launch
-set nevents 10000
+set iseed REPLACESEED
+set nevents 50000
