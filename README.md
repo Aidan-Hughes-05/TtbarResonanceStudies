@@ -1,4 +1,4 @@
-# Ttbar resonance
+# # Ttbar resonance
 This repository contains the code needed to generate events for the ttbar/heavy-higgs interference.
 These events are used to train algorithms that regress the parameters governing the BSM models.
 
@@ -92,35 +92,52 @@ analysis_app /path/to/sample.root /path/to/hists.root h
 
 ## 2) Generate samples with HTCondor
 
-### Step 2.1: Prerequisites
+### Step 2.0: Install Pythia8 and Delphes
 
-If not already done, just run in `lxplus` and setup `StatAnalysis` release. This was successfully compiled with:
-```bash
-setupATLAS --quiet && lsetup git && asetup StatAnalysis,0.7.2
+Note: In case you want to generate detector-level simulations run these steps, otherwise just go to Step 2.1.
+
+Make sure you have a `miniconda` installation. In case you don't have one please follow [this instructions](https://www.anaconda.com/docs/getting-started/miniconda/install/linux-install).
+
+Execute the detector-level installation script:
+
+```
+chmod +x InstallDetectorSim.sh
+./InstallDetectorSim.sh
 ```
 
-Generation scripts are in `Generate/`.
+Once finished, you can activate the `mc_gen` environment to generate detector-level events.
 
-### Step 2.2: Go to submission directory
+```
+conda activate mc_gen
+```
+
+### Step 2.1: Go to submission directory
+
+Generation scripts are in `Generate/`.
 
 ```bash
 cd Generate
 ```
 
+### Step 2.2: Change path variables
+
+In `Generate/executable.sh`, change `BASE_PATH` and `OUTPUT_DATADIR` and in `Generate/Submit.sub`, change `log_dir` to the correct directory paths.
+
 ### Step 2.3: Submit one job manually
 
 ```bash
-condor_submit -append "ARGS=Signal_c1p5_m600 SIGNAL 1.5 600" Submit.sub
+condor_submit -append "ARGS=Signal_c1p5_m600 SIGNAL 1.5 600 0" Submit.sub
 ```
 
 `ARGS` format:
 
 ```text
-<tag> <PROCESS> <COUPLING> <MASS>
+<tag> <PROCESS> <COUPLING> <MASS> <DETECTOR>
 ```
 
 - `PROCESS`: `SIGNAL` or `INTERFERENCE`
 - `tag` convention: `Signal_cXpY_mZZZ` (example: `Signal_c1p5_m600`)
+- `DETECTOR`: `0` for parton-level, `1` for dector-level (requires **Step 2.0**)
 
 ### Step 2.4: Submit a grid of jobs (recommended)
 
@@ -129,6 +146,7 @@ Edit arrays in `Generate/submit_condor_jobs.sh`:
 - `PROCESSES`
 - `COUPLINGS`
 - `MASSES`
+- `DETECTOR`
 
 Then submit all combinations:
 
@@ -200,4 +218,3 @@ Notes:
 
 Original generation notes are also available here:
 [MadGraph generation note](https://www.notion.so/MadGraph-generation-286570f8119b80c4a6a8d9cec861f13c?source=copy_link)
-
