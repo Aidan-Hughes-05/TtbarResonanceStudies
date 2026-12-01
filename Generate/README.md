@@ -23,6 +23,6 @@ condor_submit -append "ARGS=Signal_c1p5_m600_d0 SIGNAL 1.5 600 0" Submit.sub
 Recommended: use the central submit script:
 
 ```bash
-# Edit lists in ../submit_condor_jobs.sh if needed, then run:
-../submit_condor_jobs.sh
+# Edit lists in ./submit_condor_jobs.sh if needed, then run:
+./submit_condor_jobs.sh
 ```
