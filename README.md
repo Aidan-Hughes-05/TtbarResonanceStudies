@@ -1,4 +1,4 @@
-# # Ttbar resonance
+# Ttbar resonance
 This repository contains the code needed to generate events for the ttbar/heavy-higgs interference.
 These events are used to train algorithms that regress the parameters governing the BSM models.
 

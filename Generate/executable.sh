@@ -11,8 +11,8 @@ MASS=${5} # This is the mass value to set in the job option file.
 DETECTOR=${6} # This is the detector level to set in the job option file.
 echo "TtbarEventGeneration::INFO: Job started with PROCESS=${PROCESS}, JOBOPTION=${JOBOPTION}, COUPLING=${COUPLING}, MASS=${MASS}, DETECTOR=${DETECTOR}"
 
-BASE_PATH=/home/hughesa/dip_hunting/TtbarResonanceStudies/
-OUTPUT_DATADIR=/data/hughesa/DelphesOutputs25k/
+BASE_PATH=/home/dbaronmo/SBI_Ttbar/TtbarResonanceStudies/
+OUTPUT_DATADIR=/home/dbaronmo/SBI_Ttbar/MadGraphOutputs/
 PYTHIA_CARD_PATH=${BASE_PATH}/Generate/custom_pythia_cards/pythia8_card_allhad.dat
 DELPHES_CARD_PATH=${BASE_PATH}/MG5_aMC_v3_5_11/Delphes/cards/delphes_card_ATLAS.tcl
 mkdir -p ${OUTPUT_DATADIR} # create the output directory if it doesn't exist

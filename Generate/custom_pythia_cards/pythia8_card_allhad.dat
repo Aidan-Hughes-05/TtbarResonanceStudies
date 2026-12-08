@@ -29,7 +29,7 @@ Main:numberOfEvents      = -1
 !               fifo). Note that the fifo file extension *must* be '.hepmc.fifo'.
 ! -------------------------------------------------------------------
 !
-HEPMCoutput:file         = hepmc.gz
+HEPMCoutput:file         = fifo
 !
 ! --------------------------------------------------------------------
 ! Parameters relevant only when performing MLM merging, which can be
@@ -93,4 +93,3 @@ SysCalc:fullCutVariation = off
 ! often irrelevant for phenomenology and very slow. You can turn this 
 ! feature off by uncommenting the line below if so desired.
 ! partonlevel:mpi = off
-
