@@ -26,8 +26,9 @@ install/
 # Ignore environment files
 .env
 
-# Ignore MadGraph_Delphes_Analysis results
+# Ignore MadGraph_Delphes_Analysis results and plots
 MadGraph_Delphes_Analysis/results/*
+/MadGraph_Delphes_Analysis/Scripts/plots/*
 
 # Ignore Delphes installation
 MG5_aMC_v3_5_11/Delphes/

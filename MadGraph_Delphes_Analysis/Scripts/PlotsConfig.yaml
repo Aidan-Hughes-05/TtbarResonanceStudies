@@ -27,4 +27,3 @@ observables:
         x_range: [800, 1200]
         skip_background: true
 
-
