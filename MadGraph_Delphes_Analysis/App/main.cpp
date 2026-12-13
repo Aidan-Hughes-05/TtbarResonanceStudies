@@ -9,9 +9,17 @@
 #include <TROOT.h>
 #include <TChain.h>
 
+void sortPartonDetectorFiles(const std::filesystem::path& filePath,
+    std::array<std::vector<std::filesystem::path>, 2>& filteredFiles){
+    int n = filePath.string().length();
+    if (filePath.string().find("d1", n-13) != std::string::npos){
+        filteredFiles[1].push_back(filePath);
+    } 
+    else {filteredFiles[0].push_back(filePath);}
+}
 
-std::vector<std::filesystem::path> getFilteredFiles(const std::string& inputPath, const std::string& filter){
-    std::vector<std::filesystem::path> filteredFiles;
+std::array<std::vector<std::filesystem::path>, 2> getFilteredFiles(const std::string& inputPath, const std::string& filter){
+    std::array<std::vector<std::filesystem::path>, 2> filteredFiles;
     namespace fs = std::filesystem;
 
     if (fs::is_regular_file(inputPath)){ // One file
@@ -23,7 +31,7 @@ std::vector<std::filesystem::path> getFilteredFiles(const std::string& inputPath
             Constants::g_LOG(LogLevel::ERROR, "Input file is not a .root file.");
             throw std::runtime_error("");
         }
-        filteredFiles.push_back(fs::path(inputPath));
+        sortPartonDetectorFiles(fs::path(inputPath), filteredFiles);
     } else if (fs::is_directory(inputPath)){ // Directory
         Constants::g_LOG(LogLevel::INFO, "Input is a directory.");
         for (const auto& entry : fs::directory_iterator(inputPath)){
@@ -31,7 +39,7 @@ std::vector<std::filesystem::path> getFilteredFiles(const std::string& inputPath
             if (filter.find(',') == std::string::npos){
                 if (entry.path().extension() == ".root" && entry.path().string().find(filter) != std::string::npos){
                     Constants::g_LOG(LogLevel::INFO, "Adding file to processing list: " + entry.path().string());
-                    filteredFiles.push_back(entry.path());
+                    sortPartonDetectorFiles(entry.path(), filteredFiles);
                 }
             } else { // Multiple filters passed.
                 // Split by comma
@@ -58,7 +66,7 @@ std::vector<std::filesystem::path> getFilteredFiles(const std::string& inputPath
                 }
                 if (entry.path().extension() == ".root" && passedAllFilters){
                     Constants::g_LOG(LogLevel::INFO, "Adding file to processing list: " + entry.path().string());
-                    filteredFiles.push_back(entry.path());
+                    sortPartonDetectorFiles(entry.path(), filteredFiles);
                 }
             }
         }
@@ -87,14 +95,24 @@ int main(int argc, char** argv){
     std::string fileFilter = (argc > 4) ? argv[4] : "";
 
     // Get the list of files to process
-    std::vector<std::filesystem::path> filesToProcess = getFilteredFiles(inputPath, fileFilter);
+    auto [partonFilesToProcess, detectorFilesToProcess] = getFilteredFiles(inputPath, fileFilter);
+
+
+    std::cout << "parton files to process: " << partonFilesToProcess.size() << std::endl;
+    std::cout << "detector files to process: " << detectorFilesToProcess.size() << std::endl;
 
     auto metadataObject = FormMetadataObject("/home/dbaronmo/SBI_Ttbar/TtbarResonanceStudies/MadGraph_Delphes_Analysis/Metadata/metadata.txt");
 
-    ROOT::EnableImplicitMT(8); // Enable multi-threading with 8 threads
+    if (detectorFilesToProcess.size() == 0){
+        std::cout << "No detector files found. Processing parton files only." << std::endl;
 
-    if (mode=="h") PartonHistograms(filesToProcess, outputFileName, metadataObject, true);
-    if (mode=="n") PartonNtuples(filesToProcess, outputFileName, metadataObject, true);
+        ROOT::EnableImplicitMT(8); // Enable multi-threading with 8 threads
+
+        if (mode=="h") PartonHistograms(partonFilesToProcess, outputFileName, metadataObject, true);
+        if (mode=="n") PartonNtuples(partonFilesToProcess, outputFileName, metadataObject, true);
+    } else {
+        std::cout << "Cant process sorry" << std::endl;
+    }
 
     return 0;
 }
