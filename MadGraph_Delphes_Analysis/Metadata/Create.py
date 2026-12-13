@@ -30,6 +30,9 @@ def form_file_groups(root_files):
     for file in root_files:
         # Extract sample name from file name (assuming a naming convention)
         sample_name = "_".join(os.path.basename(file).split("_")[:-1])
+        if sample_name[-2:] == "d1": # This is a delphes root file, not lhe root file, so skip it
+            print(f'Skipping delphes root file: {sample_name}')
+            continue
         if sample_name not in file_groups:
             file_groups[sample_name] = []
         file_groups[sample_name].append(file)

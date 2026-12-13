@@ -63,6 +63,8 @@ else
     
     # Move the results and steering files to the output directory.
     echo "TtbarEventGeneration::INFO: Pythia and Delphes finished. Copying output files."
+    gunzip -f output${PROCESS}/Events/run_01/unweighted_events.lhe.gz
+    mv output${PROCESS}/Events/run_01/unweighted_events.lhe ${OUTPUT_DATADIR}/${OUTPUT_DIR_NAME}/unweighted_events.lhe
     mv output${PROCESS}/Events/run_01/tag_1_delphes_events.root ${OUTPUT_DATADIR}/${OUTPUT_DIR_NAME}/${OUTPUT_DIR_NAME}_${PROCESS}.root
     mv ${NEW_STEERINGFILE} ${OUTPUT_DATADIR}/${OUTPUT_DIR_NAME}/steering${PROCESS}
 fi
