@@ -11,8 +11,7 @@
 
 void sortPartonDetectorFiles(const std::filesystem::path& filePath,
     std::array<std::vector<std::filesystem::path>, 2>& filteredFiles){
-    int n = filePath.string().length();
-    if (filePath.string().find("d1", n-13) != std::string::npos){
+    if (filePath.filename().string().find("d1") != std::string::npos){
         filteredFiles[1].push_back(filePath);
     } 
     else {filteredFiles[0].push_back(filePath);}

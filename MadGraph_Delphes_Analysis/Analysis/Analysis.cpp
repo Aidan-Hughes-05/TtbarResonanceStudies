@@ -215,7 +215,7 @@ void PartonNtuples(const std::vector<std::filesystem::path>& filesToProcess, con
     ROOT::RDF::Experimental::RDatasetSpec spec;
 
     // Convert file paths into strings vector for RDF
-    std::vector<std::string> fileNames;
+    std::vector<std::string> fileNames; // What is this for? It seems unused in the code below. Maybe it can be removed.
     int fileIndex = 1;
     for (const auto& filePath : filesToProcess) {
         // Create the RMetaData object which will be used to create the RSample object.
@@ -304,7 +304,7 @@ void PartonNtuples(const std::vector<std::filesystem::path>& filesToProcess, con
 
     node = node.Define ("mttbar",invariantMassTwoLeading,{"Tops"});
 
-    node = node.Filter("mttbar > 500");
+    // node = node.Filter("mttbar > 500");
 
     std::vector<std::string> columnsToSave = {"Top_1_pt","Top_2_pt","Top_1_eta","Top_2_eta","Top_1_phi","Top_2_phi",weightColumn,"mttbar"};
 
@@ -545,9 +545,40 @@ void DelphesHistograms(const std::string& fileName, const std::string& outputFil
     output->Close();
 }
 
+// void DelphesNtuples(const std::vector<std::filesystem::path>& filesToProcess, const std::string& fileName, const std::string& outputFileName, bool doWeights){
+//     // Build the RDF RDatasetSpec
+//     ROOT::RDF::Experimental::RDatasetSpec spec;
+
+//     // Convert file paths into strings vector for RDF
+//     std::vector<std::string> fileNames; // What is this for?
+//     int fileIndex = 1;
+//     for (const auto& filePath : filesToProcess) {
+//         // Create the RMetaData object which will be used to create the RSample object.
+//         ROOT::RDF::Experimental::RMetaData meta;
+//         auto theoryParameters = getTheoryParametersFromFileName(filePath);
+//         meta.Add("Coupling", theoryParameters["Coupling"]);
+//         meta.Add("HMass", theoryParameters["HMass"]);
+//         meta.Add("HWidth", theoryParameters["HWidth"]);
+//         meta.Add("lWeight", CalculateLumiWeight(filePath, metadataObject)); 
+
+//         // Create the RSample object "iSample" with:
+//         // sample name "mySampleName",
+//         // tree name "outputTree1",
+//         // file name "outputFile.root",
+//         // and associated metadata information.
+//         ROOT::RDF::Experimental::RSample iSample("sample_" + std::to_string(fileIndex), "Delphes", filePath.string(), meta);
+//         spec.AddSample(iSample);
+//         fileIndex++;
+//     }
+//     // Finally, create an RDataFrame from the RDatasetSpec object.
+//     auto df = ROOT::RDataFrame(spec);
+//     ROOT::RDF::RNode node = df;
+
+// }
+
 std::map<std::string, std::tuple<float, long, float>> FormMetadataObject(std::string pathToMetadataFile){
     // Create the metadata map
-    std::map<std::string, std::tuple<float, long, float>> metadataMap;
+    std::map<std::string, std::tuple<float, long, float, float>> metadataMap;
 
     // Now open the metadata map file and parse it
     std::filesystem::path metadataFilePath = pathToMetadataFile;
@@ -567,7 +598,7 @@ std::map<std::string, std::tuple<float, long, float>> FormMetadataObject(std::st
         while (std::getline(ss, token, ',')){
             tokens.push_back(token);
         }
-        if (tokens.size() != 4){
+        if (tokens.size() != 5){
             Constants::g_LOG(LogLevel::ERROR, "Malformed line in cross-section file: " + line);
             throw std::runtime_error("");
         }
@@ -575,7 +606,8 @@ std::map<std::string, std::tuple<float, long, float>> FormMetadataObject(std::st
         float crossSection = std::stof(tokens[1]);
         long nEvents = std::stol(tokens[2]);
         float sumWeights = std::stof(tokens[3]);
-        auto metadataTuple = std::make_tuple(crossSection, nEvents, sumWeights);
+        float sumDelphesWeights = std::stof(tokens[4]);
+        auto metadataTuple = std::make_tuple(crossSection, nEvents, sumWeights, sumDelphesWeights);
         metadataMap[sampleName] = metadataTuple;
 
     }
@@ -595,8 +627,10 @@ float CalculateLumiWeight(const std::filesystem::path& fileToProcess, const Meta
         Constants::g_LOG(LogLevel::ERROR, "File name does not contain expected '_' character: " + baseFileName);
         throw std::runtime_error("");
     }
+    if (baseFileName.find("d1") != std::string::npos){
+        lastUnderscorePos -= 3; // Remove the "_d1" part as well
+    } 
     std::string fileNameWithoutLastPart = baseFileName.substr(0, lastUnderscorePos);
-
 
     // Find the entry in the metadata object
     const auto& metadata = metadataObject.at(fileNameWithoutLastPart);

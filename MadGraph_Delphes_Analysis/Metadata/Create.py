@@ -27,18 +27,21 @@ def get_args():
 
 def form_file_groups(root_files):
     file_groups = {}
+    delphes_file_groups = {}
     for file in root_files:
         # Extract sample name from file name (assuming a naming convention)
         sample_name = "_".join(os.path.basename(file).split("_")[:-1])
-        if sample_name[-2:] == "d1": # This is a delphes root file, not lhe root file, so skip it
-            print(f'Skipping delphes root file: {sample_name}')
-            continue
-        if sample_name not in file_groups:
-            file_groups[sample_name] = []
-        file_groups[sample_name].append(file)
-    return file_groups
+        if sample_name[-2:] == "d1": # This is a delphes root file, not lhe root file, so put in spearate group
+            if sample_name[:-3] not in delphes_file_groups:
+                delphes_file_groups[sample_name[:-3]] = []
+            delphes_file_groups[sample_name[:-3]].append(file)
+        else:
+            if sample_name not in file_groups:
+                file_groups[sample_name] = []
+            file_groups[sample_name].append(file)
+    return file_groups, delphes_file_groups
 
-def fill_metadata_dict(file_groups):
+def fill_metadata_dict(file_groups, delphes_file_groups):
     metadata_dict = {}
     number_of_groups = len(file_groups)
     print(f'Filling metadata for {number_of_groups} sample groups...')
@@ -66,9 +69,31 @@ def fill_metadata_dict(file_groups):
             "cross_section": cross_section,
             "num_events": num_events,
             "sum_of_weights": sum_of_weights,
+            "sum_of_delphes_weights": 0.0,  # Placeholder for sum of Delphes weights
         }
         number_of_processed += 1
-        
+
+    number_of_delphes_groups = len(delphes_file_groups)
+    if len(delphes_file_groups) > 0:
+        print(f'Filling metadata for {number_of_delphes_groups} Delphes sample groups...')
+        number_of_processed = 1
+        for sample_name, files in delphes_file_groups.items():
+            print(f'Processsing Delphes sample [{number_of_processed}/{number_of_delphes_groups}]: {sample_name}')
+            sum_of_delphes_weights = 0.0
+            for file in files:
+                df = r.RDataFrame("Delphes", file)
+                sum_of_delphes_weights += df.Sum('Event.Weight').GetValue()  # Replace with actual extraction from Delphes file
+
+            if sample_name in metadata_dict:
+                metadata_dict[sample_name]["sum_of_delphes_weights"] = sum_of_delphes_weights
+            else:
+                metadata_dict[sample_name] = {
+                    "cross_section": 0.0,
+                    "num_events": 0,
+                    "sum_of_weights": 0.0,
+                    "sum_of_delphes_weights": sum_of_delphes_weights,
+                }
+            number_of_processed += 1
     return metadata_dict
 
 def main():
@@ -81,7 +106,7 @@ def main():
     root_files = [os.path.join(input_folder, f) for f in os.listdir(input_folder) if f.endswith(".root")]
     
     # Form file groupings based on sample names
-    file_groups = form_file_groups(root_files)
+    file_groups, delphes_file_groups = form_file_groups(root_files)
 
     # For debugging: print the file groups
     #for sample_name, files in file_groups.items():
@@ -90,7 +115,7 @@ def main():
     #        print(' -', f)
 
     # Fill the metadata dictionary
-    metadata_dict = fill_metadata_dict(file_groups)
+    metadata_dict = fill_metadata_dict(file_groups, delphes_file_groups)
 
     # For debugging: print the metadata dictionary
     for sample_name, metadata in metadata_dict.items():
@@ -102,7 +127,7 @@ def main():
     with open(output_file, "w") as f:
         for sample_name, metadata in metadata_dict.items():
             f.write(
-                f"{sample_name}, {metadata['cross_section']}, {metadata['num_events']}, {metadata['sum_of_weights']}\n"
+                f"{sample_name}, {metadata['cross_section']}, {metadata['num_events']}, {metadata['sum_of_weights']}, {metadata['sum_of_delphes_weights']}\n"
             )
 
 
